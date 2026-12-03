@@ -206,9 +206,14 @@ export function ShopDataProvider({ children }: { children: ReactNode }) {
     );
 
     setSales((current) => [sale, ...current].slice(0, 5));
-    const refreshedDashboard = await withAuthenticatedRequest(() => fetchDashboardData());
-    setDashboardData(refreshedDashboard);
-    setSales(refreshedDashboard.latestSales);
+    try {
+      const refreshedDashboard = await withAuthenticatedRequest(() => fetchDashboardData());
+      setDashboardData(refreshedDashboard);
+      setSales(refreshedDashboard.latestSales);
+    } catch {
+      // The sale was already saved; do not report it as failed if only this refresh failed.
+      setLoadError("Sale saved, but the dashboard could not refresh. Reload to update the summary.");
+    }
 
     return sale;
   };

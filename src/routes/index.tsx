@@ -53,6 +53,9 @@ function DashboardPage() {
   const firstName = profile?.name?.trim().split(/\s+/)[0] ?? "there";
 
   const today = new Date();
+  const hour = today.getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const todaySales = dashboardData?.salesToday ?? 0;
   const productsInStock = dashboardData?.productsInStock ?? 0;
   const lowStockCount = dashboardData?.lowStockCount ?? 0;
@@ -74,19 +77,16 @@ function DashboardPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">{format(today, "EEEE, MMMM d, yyyy")}</p>
-          <h2 className="mt-1 font-display text-2xl font-bold">Good afternoon, {firstName}</h2>
+          <h2 className="mt-1 font-display text-2xl font-bold">{greeting}, {firstName}</h2>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="size-2 rounded-full bg-success" />
-          Store open
-        </div>
+        {profile?.is_demo && <p className="text-xs text-muted-foreground">Sample demo data</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
         <StatCard
           label="Total sales today"
           value={`${todaySales.toLocaleString("en-US")} ${currency}`}
-          detail="Revenue recorded from today?s sales"
+          detail="Revenue recorded from today's sales"
           icon={CircleDollarSign}
           tone="blue"
         />

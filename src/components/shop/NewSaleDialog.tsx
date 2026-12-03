@@ -31,10 +31,17 @@ type NewSaleDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   products: Product[];
+  currency: string;
   onSave: (values: NewSaleFormValues) => void | Promise<void>;
 };
 
-export function NewSaleDialog({ open, onOpenChange, products, onSave }: NewSaleDialogProps) {
+export function NewSaleDialog({
+  open,
+  onOpenChange,
+  products,
+  currency,
+  onSave,
+}: NewSaleDialogProps) {
   const schema = createNewSaleSchema(products);
   const {
     control,
@@ -106,7 +113,7 @@ export function NewSaleDialog({ open, onOpenChange, products, onSave }: NewSaleD
               <SelectContent>
                 {products.map((product) => (
                   <SelectItem key={product.id} value={product.id}>
-                    {product.name} · {product.price.toLocaleString("en-US")} MAD
+                    {product.name} · {product.price.toLocaleString("en-US")} {currency}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -140,7 +147,7 @@ export function NewSaleDialog({ open, onOpenChange, products, onSave }: NewSaleD
                 value={total.toLocaleString("en-US")}
                 className="h-9 w-28 text-right font-semibold tabular-nums"
               />
-              <span className="text-xs text-muted-foreground">MAD</span>
+              <span className="text-xs text-muted-foreground">{currency}</span>
             </div>
           </div>
         </form>

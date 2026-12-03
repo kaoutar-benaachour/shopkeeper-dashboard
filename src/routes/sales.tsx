@@ -205,6 +205,7 @@ function SalesPage() {
         open={newSaleOpen}
         onOpenChange={setNewSaleOpen}
         products={products}
+        currency={currency}
         onSave={saveSale}
       />
     </AppLayout>

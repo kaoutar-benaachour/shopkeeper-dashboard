@@ -81,7 +81,7 @@ const productSchema = z.object({
     .trim()
     .min(2, "Enter at least 2 characters.")
     .max(80, "Use 80 characters or fewer."),
-  category: z.enum(["Accessories", "Beauty", "Home & living", "Pantry"], {
+  category: z.enum(categoryOptions, {
     message: "Choose a category.",
   }),
   price: z.coerce
@@ -96,11 +96,13 @@ function ProductFormDialog({
   open,
   onOpenChange,
   product,
+  currency,
   onSave,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   product: Product | null;
+  currency: string;
   onSave: (values: ProductFormValues) => void | Promise<void>;
 }) {
   const {
@@ -187,7 +189,7 @@ function ProductFormDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="product-price">Price (MAD)</Label>
+              <Label htmlFor="product-price">Price ({currency})</Label>
               <Input
                 id="product-price"
                 type="number"
@@ -228,7 +230,8 @@ function ProductFormDialog({
 }
 
 function ProductsPage() {
-  const { products, addProduct, updateProduct, deleteProduct } = useShopData();
+  const { products, addProduct, updateProduct, deleteProduct, shopSettings } = useShopData();
+  const currency = shopSettings?.currency ?? "MAD";
   const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState<Product[] | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -404,7 +407,7 @@ function ProductsPage() {
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right font-medium tabular-nums">
                     {product.price.toLocaleString("en-US")}{" "}
-                    <span className="text-xs font-normal text-muted-foreground">MAD</span>
+                    <span className="text-xs font-normal text-muted-foreground">{currency}</span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{product.stock}</TableCell>
                   <TableCell>
@@ -460,13 +463,14 @@ function ProductsPage() {
             ? `${visibleProducts.length} matching products`
             : `Showing ${visibleProducts.length} of ${products.length} products`}
         </span>
-        <span>All prices in MAD</span>
+        <span>All prices in {currency}</span>
       </div>
 
       <ProductFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         product={editing}
+        currency={currency}
         onSave={saveProduct}
       />
       <AlertDialog

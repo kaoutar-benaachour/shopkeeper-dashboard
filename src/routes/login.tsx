@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Command, ShieldCheck, Store } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Command, ShieldCheck, Store } from "lucide-react";
 
 import { LoginForm } from "@/components/shop/LoginForm";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -31,7 +30,6 @@ function LoginPage() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground sm:px-6">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-primary" />
-      <div className="absolute left-5 top-5 sm:left-8 sm:top-8"><Button asChild variant="ghost" size="sm" className="text-muted-foreground"><Link to="/"><ArrowLeft /> Back to dashboard</Link></Button></div>
 
       <div className="relative w-full max-w-[430px]">
         <header className="mb-7 flex flex-col items-center text-center">
@@ -44,7 +42,7 @@ function LoginPage() {
           <div className="mb-6 text-center sm:text-left"><h1 id="login-heading" className="font-display text-2xl font-bold">Welcome back</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to manage your shop.</p></div>
           {demoEmail && demoPassword && (
             <div className="mb-5 space-y-1 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
-              <p className="font-semibold">Recruiter demo access</p>
+              <p className="font-semibold">Demo access</p>
               <p><span className="text-muted-foreground">Email: </span><code>{demoEmail}</code></p>
               <p><span className="text-muted-foreground">Password: </span><code>{demoPassword}</code></p>
               <p className="pt-1 text-xs text-muted-foreground">This is a shared demo account with sample data.</p>

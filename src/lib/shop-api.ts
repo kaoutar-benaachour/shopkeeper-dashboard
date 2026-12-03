@@ -1,3 +1,5 @@
+import { format, subDays } from "date-fns";
+
 import { apiRequest, getAllPages } from "@/lib/api";
 import type { Product, Sale } from "@/data/shop-data";
 import type { ShopSettingsValues, ProfileValues, SecurityValues } from "@/lib/settings-validation";
@@ -174,19 +176,24 @@ export type DashboardData = {
 
 export async function fetchDashboardData(): Promise<DashboardData> {
   const dashboard = await apiRequest<ApiDashboardResponse>("/dashboard");
+  const totalsByDate = new Map<string, number>(
+    dashboard.sales_last_30_days.map((day) => [day.date, Number(day.total)] as const),
+  );
+  const today = new Date();
+  const chartData = Array.from({ length: 30 }, (_, index) => {
+    const day = subDays(today, 29 - index);
+    const dateKey = format(day, "yyyy-MM-dd");
+
+    return { date: format(day, "MMM d"), sales: totalsByDate.get(dateKey) ?? 0 };
+  });
+
   return {
     salesToday: Number(dashboard.sales_today),
     productsInStock: dashboard.products_in_stock,
     lowStockCount: dashboard.low_stock_count,
     ordersThisWeek: dashboard.orders_this_week,
     latestSales: dashboard.latest_sales.map(mapSale),
-    chartData: dashboard.sales_last_30_days.map((day) => ({
-      date: new Date(`${day.date}T00:00:00`).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      }),
-      sales: Number(day.total),
-    })),
+    chartData,
   };
 }
 
