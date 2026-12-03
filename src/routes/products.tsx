@@ -56,7 +56,7 @@ function ProductFormDialog({ open, onOpenChange, product, onSave }: { open: bool
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) reset(); onOpenChange(nextOpen); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[480px]">
         <DialogHeader><DialogTitle className="font-display">{product ? "Edit product" : "Add a product"}</DialogTitle><DialogDescription>{product ? "Update the details and stock level for this item." : "Add an item to your shop inventory."}</DialogDescription></DialogHeader>
-        <form id="product-form" className="space-y-4" onSubmit={handleSubmit(onSave)}>
+        <form id="product-form" className="space-y-4" noValidate onSubmit={handleSubmit(onSave)}>
           <div className="space-y-1.5"><Label htmlFor="product-name">Product name</Label><Input id="product-name" placeholder="e.g. Atlas Ceramic Mug" autoComplete="off" {...register("name")} aria-invalid={!!errors.name} />{errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}</div>
           <div className="space-y-1.5"><Label htmlFor="product-category">Category</Label><Controller name="category" control={control} render={({ field }) => <Select value={field.value} onValueChange={field.onChange}><SelectTrigger id="product-category" aria-label="Category"><SelectValue placeholder="Select a category" /></SelectTrigger><SelectContent>{categoryOptions.map((category) => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent></Select>} />{errors.category && <p className="text-xs text-destructive">{errors.category.message}</p>}</div>
           <div className="grid grid-cols-2 gap-3">
