@@ -31,3 +31,4 @@ use the editor.
 
 ## Project architecture
 - Keep all editable demo products, sales, and chart data in a standalone data module so a future API can replace its source without reshaping the UI.
+- Keep route-specific forms in small feature components and place their shared Zod validation schemas in a separate library module.
