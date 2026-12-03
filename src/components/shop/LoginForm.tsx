@@ -68,7 +68,7 @@ export function LoginForm() {
       <Button type="submit" className="h-11 w-full" disabled={loading}>
         {loading ? <><LoaderCircle className="animate-spin" /> Signing in…</> : <><Store /> Sign in</>}
       </Button>
-      <p className="text-center text-xs leading-relaxed text-muted-foreground">Demo access only. Any valid email and password will continue to your dashboard.</p>
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">Demo access · no account required</p>
     </form>
   );
 }

@@ -56,6 +56,7 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
   const pathname = useRouterState({ select: (router) => router.location.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const [dark, setDark] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("atelier-theme");
@@ -97,12 +98,12 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
       <div className={`min-h-screen transition-[margin] duration-200 ${collapsed ? "lg:ml-[76px]" : "lg:ml-[248px]"}`}>
         <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <Sheet>
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
               <SheetTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation"><Menu /></Button></SheetTrigger>
               <SheetContent side="left" className="w-[280px] bg-sidebar p-0">
                 <SheetTitle className="sr-only">Main navigation</SheetTitle>
                 <div className="flex h-[72px] items-center gap-3 border-b border-sidebar-border px-6"><span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Command className="size-[18px]" /></span><div><p className="font-display text-[15px] font-bold">Atelier</p><p className="mt-0.5 text-[11px] text-muted-foreground">SHOP MANAGEMENT</p></div></div>
-                <div className="px-4 pt-7"><p className="mb-3 px-3 text-[10px] font-bold uppercase text-muted-foreground">Workspace</p><NavigationLinks pathname={pathname} /></div>
+                <div className="px-4 pt-7"><p className="mb-3 px-3 text-[10px] font-bold uppercase text-muted-foreground">Workspace</p><NavigationLinks pathname={pathname} onNavigate={() => setMobileNavOpen(false)} /></div>
                 <div className="absolute inset-x-0 bottom-0 border-t border-sidebar-border p-4"><div className="flex items-center gap-3"><Avatar className="size-9 rounded-md"><AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">SB</AvatarFallback></Avatar><div><p className="text-sm font-medium">Salma Benali</p><p className="text-xs text-muted-foreground">Store owner</p></div></div></div>
               </SheetContent>
             </Sheet>

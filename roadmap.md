@@ -7,4 +7,4 @@
 - [x] Add page-specific metadata; verify routes, interactions, tests, and preview diagnostics.
 - [x] Add a mock-only login page with email/password validation, remember-me, visibility toggle, loading, and dashboard redirect.
 - [x] Add responsive Profile, Shop, and Security settings tabs with local photo preview and save feedback.
-- [ ] Add separate validation schemas, page metadata, routes, tests, and verify the flows.
+- [x] Add separate validation schemas, page metadata, routes, tests, and verify the flows.
