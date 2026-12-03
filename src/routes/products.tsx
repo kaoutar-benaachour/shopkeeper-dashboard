@@ -15,8 +15,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { categoryOptions, initialProducts, type Product } from "@/data/shop-data";
+import { categoryOptions, type Product } from "@/data/shop-data";
 import { getInventoryStatus } from "@/lib/inventory";
+import { useShopData } from "@/components/shop/ShopDataProvider";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
@@ -71,7 +72,7 @@ function ProductFormDialog({ open, onOpenChange, product, onSave }: { open: bool
 }
 
 function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const { products, setProducts } = useShopData();
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);

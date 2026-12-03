@@ -32,3 +32,4 @@ use the editor.
 ## Project architecture
 - Keep all editable demo products, sales, and chart data in a standalone data module so a future API can replace its source without reshaping the UI.
 - Keep route-specific forms in small feature components and place their shared Zod validation schemas in a separate library module.
+- Keep client-side shop products and sales in a root-mounted React context initialized from the mock data module so all pages share one in-memory state.

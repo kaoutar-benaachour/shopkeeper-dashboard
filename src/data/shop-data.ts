@@ -1,12 +1,12 @@
-export type Product = {
+export interface Product {
   id: string;
   name: string;
   category: string;
   price: number;
   stock: number;
-};
+}
 
-export type Sale = {
+export interface Sale {
   id: string;
   date: string;
   productId: string;
@@ -14,7 +14,7 @@ export type Sale = {
   quantity: number;
   total: number;
   customer: string;
-};
+}
 
 export const initialProducts: Product[] = [
   { id: "PRD-001", name: "Atlas Ceramic Mug", category: "Home & living", price: 145, stock: 28 },

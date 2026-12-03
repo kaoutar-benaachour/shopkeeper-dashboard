@@ -5,9 +5,10 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 
 import { AppLayout } from "@/components/shop/AppLayout";
 import { SalesTable } from "@/components/shop/SalesTable";
+import { useShopData } from "@/components/shop/ShopDataProvider";
 import { StatCard } from "@/components/shop/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { initialProducts, mockSales, salesChartData } from "@/data/shop-data";
+import { salesChartData } from "@/data/shop-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,16 +24,19 @@ export const Route = createFileRoute("/")({
   component: DashboardPage,
 });
 
-const todaySales = mockSales
-  .filter((sale) => sale.date.startsWith("2026-11-09"))
-  .reduce((total, sale) => total + sale.total, 0);
-const totalStock = initialProducts.reduce((total, product) => total + product.stock, 0);
-const lowStockCount = initialProducts.filter((product) => product.stock > 0 && product.stock <= 5).length;
-const thisWeekSalesCount = mockSales.filter((sale) => sale.date >= "2026-11-03" && sale.date < "2026-11-10").length;
-
 function DashboardPage() {
   const [search, setSearch] = useState("");
-  const recentSales = mockSales
+  const { products, sales } = useShopData();
+  const today = new Date();
+  const todaySalesList = sales.filter((sale) => new Date(sale.date).toDateString() === today.toDateString());
+  const todaySales = todaySalesList.reduce((total, sale) => total + sale.total, 0);
+  const totalStock = products.reduce((total, product) => total + product.stock, 0);
+  const lowStockCount = products.filter((product) => product.stock > 0 && product.stock <= 5).length;
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - 6);
+  weekStart.setHours(0, 0, 0, 0);
+  const thisWeekSalesCount = sales.filter((sale) => new Date(sale.date) >= weekStart && new Date(sale.date) <= today).length;
+  const recentSales = sales
     .filter((sale) => `${sale.productName} ${sale.customer}`.toLowerCase().includes(search.toLowerCase()))
     .slice(0, 5);
 
@@ -44,8 +48,8 @@ function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-4">
-        <StatCard label="Total sales today" value={`${todaySales.toLocaleString("en-US")} MAD`} detail="2 transactions recorded today" icon={CircleDollarSign} tone="blue" />
-        <StatCard label="Products in stock" value={String(totalStock)} detail={`Across ${initialProducts.length} active products`} icon={Boxes} tone="green" />
+        <StatCard label="Total sales today" value={`${todaySales.toLocaleString("en-US")} MAD`} detail={`${todaySalesList.length} transactions recorded today`} icon={CircleDollarSign} tone="blue" />
+        <StatCard label="Products in stock" value={String(totalStock)} detail={`Across ${products.length} active products`} icon={Boxes} tone="green" />
         <StatCard label="Low-stock items" value={String(lowStockCount)} detail="Reorder soon to avoid a sellout" icon={PackageOpen} tone="amber" />
         <StatCard label="Orders this week" value={String(thisWeekSalesCount)} detail="Since Tuesday, November 3" icon={ChartNoAxesCombined} tone="violet" />
       </div>

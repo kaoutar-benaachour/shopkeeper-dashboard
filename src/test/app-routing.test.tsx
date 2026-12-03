@@ -26,4 +26,10 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/settings").at(-1)?.routeId).toBe("/settings");
   });
+
+  it("matches the sales page with the new sale flow", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/sales").at(-1)?.routeId).toBe("/sales");
+  });
 });
