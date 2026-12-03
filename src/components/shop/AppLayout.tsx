@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Boxes, ChartNoAxesCombined, ChevronDown, Command, LayoutDashboard, Menu, Moon, Search, Sun } from "lucide-react";
+import { Boxes, ChartNoAxesCombined, ChevronDown, Command, LayoutDashboard, Menu, Moon, Search, Settings2, Sun } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ const navItems = [
   { title: "Dashboard", to: "/", icon: LayoutDashboard },
   { title: "Products", to: "/products", icon: Boxes },
   { title: "Sales", to: "/sales", icon: ChartNoAxesCombined },
+  { title: "Settings", to: "/settings", icon: Settings2 },
 ] as const;
 
 type AppLayoutProps = {
@@ -36,7 +37,7 @@ function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigat
   );
 }
 
-function NavigationLink({ to, title, Icon, active, onNavigate }: { to: "/" | "/products" | "/sales"; title: string; Icon: (typeof navItems)[number]["icon"]; active: boolean; onNavigate: (() => void) | undefined }) {
+function NavigationLink({ to, title, Icon, active, onNavigate }: { to: "/" | "/products" | "/sales" | "/settings"; title: string; Icon: (typeof navItems)[number]["icon"]; active: boolean; onNavigate: (() => void) | undefined }) {
   return (
     <Link
       to={to}
@@ -112,7 +113,7 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
             <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Switch to light theme" : "Switch to dark theme"}>{dark ? <Sun /> : <Moon />}</Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="ghost" className="gap-2 px-1.5 sm:px-2"><Avatar className="size-8 rounded-md"><AvatarFallback className="rounded-md bg-primary text-xs font-semibold text-primary-foreground">SB</AvatarFallback></Avatar><span className="hidden text-sm font-medium sm:block">Salma</span><ChevronDown className="hidden size-3 text-muted-foreground sm:block" /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52"><DropdownMenuLabel><p>Salma Benali</p><p className="mt-1 text-xs font-normal text-muted-foreground">Store owner</p></DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={toggleTheme}>{dark ? <Sun /> : <Moon />}{dark ? "Light appearance" : "Dark appearance"}</DropdownMenuItem></DropdownMenuContent>
+              <DropdownMenuContent align="end" className="w-52"><DropdownMenuLabel><p>Salma Benali</p><p className="mt-1 text-xs font-normal text-muted-foreground">Store owner</p></DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem asChild><Link to="/settings"><Settings2 /> Settings</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/login"><Command /> Demo sign in</Link></DropdownMenuItem><DropdownMenuItem onSelect={toggleTheme}>{dark ? <Sun /> : <Moon />}{dark ? "Light appearance" : "Dark appearance"}</DropdownMenuItem></DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>

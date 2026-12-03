@@ -1,0 +1,50 @@
+import { useEffect } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowLeft, Command, ShieldCheck, Store } from "lucide-react";
+
+import { LoginForm } from "@/components/shop/LoginForm";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "Sign in | Atelier Shop Manager" },
+      { name: "description", content: "Sign in to the Atelier shop management demo." },
+      { property: "og:title", content: "Sign in | Atelier Shop Manager" },
+      { property: "og:description", content: "Sign in to the Atelier shop management demo." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: LoginPage,
+});
+
+function LoginPage() {
+  useEffect(() => {
+    const dark = window.localStorage.getItem("atelier-theme") === "dark";
+    document.documentElement.classList.toggle("dark", dark);
+  }, []);
+
+  return (
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-primary" />
+      <div className="absolute left-5 top-5 sm:left-8 sm:top-8"><Button asChild variant="ghost" size="sm" className="text-muted-foreground"><Link to="/"><ArrowLeft /> Back to dashboard</Link></Button></div>
+
+      <div className="relative w-full max-w-[430px]">
+        <header className="mb-7 flex flex-col items-center text-center">
+          <span className="mb-4 grid size-12 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm"><Command className="size-6" aria-hidden="true" /></span>
+          <p className="font-display text-xl font-extrabold">Atelier</p>
+          <p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">SHOP MANAGEMENT</p>
+        </header>
+
+        <section className="border border-border bg-card px-5 py-6 shadow-sm sm:px-8 sm:py-8" aria-labelledby="login-heading">
+          <div className="mb-6 text-center sm:text-left"><h1 id="login-heading" className="font-display text-2xl font-bold">Welcome back</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to manage your shop.</p></div>
+          <LoginForm />
+        </section>
+
+        <div className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-3.5" /><span>Secure sign-in · demo mode</span></div>
+        <div className="mt-12 flex items-center justify-center gap-2 text-xs text-muted-foreground"><Store className="size-3.5" /><span>Atelier Shop Manager</span></div>
+      </div>
+    </main>
+  );
+}
