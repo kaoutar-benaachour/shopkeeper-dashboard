@@ -20,6 +20,9 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
+  const demoEmail = import.meta.env["VITE_DEMO_EMAIL"];
+  const demoPassword = import.meta.env["VITE_DEMO_PASSWORD"];
+
   useEffect(() => {
     const dark = window.localStorage.getItem("atelier-theme") === "dark";
     document.documentElement.classList.toggle("dark", dark);
@@ -39,6 +42,14 @@ function LoginPage() {
 
         <section className="border border-border bg-card px-5 py-6 shadow-sm sm:px-8 sm:py-8" aria-labelledby="login-heading">
           <div className="mb-6 text-center sm:text-left"><h1 id="login-heading" className="font-display text-2xl font-bold">Welcome back</h1><p className="mt-2 text-sm text-muted-foreground">Sign in to manage your shop.</p></div>
+          {demoEmail && demoPassword && (
+            <div className="mb-5 space-y-1 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
+              <p className="font-semibold">Recruiter demo access</p>
+              <p><span className="text-muted-foreground">Email: </span><code>{demoEmail}</code></p>
+              <p><span className="text-muted-foreground">Password: </span><code>{demoPassword}</code></p>
+              <p className="pt-1 text-xs text-muted-foreground">This is a shared demo account with sample data.</p>
+            </div>
+          )}
           <LoginForm />
         </section>
 

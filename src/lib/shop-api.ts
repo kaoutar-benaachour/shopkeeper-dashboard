@@ -34,6 +34,7 @@ export type ApiProfile = {
   email: string;
   phone: string | null;
   profile_photo_url: string | null;
+  is_demo: boolean;
 };
 
 export function mapProduct(product: ApiProduct): Product {
