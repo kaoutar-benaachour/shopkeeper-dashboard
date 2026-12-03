@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -45,6 +45,12 @@ function ProductFormDialog({ open, onOpenChange, product, onSave }: { open: bool
     resolver: zodResolver(productSchema),
     defaultValues: { name: product?.name ?? "", category: product?.category as ProductFormValues["category"] ?? "Home & living", price: product?.price ?? 0, stock: product?.stock ?? 0 },
   });
+
+  useEffect(() => {
+    if (open) {
+      reset({ name: product?.name ?? "", category: product?.category as ProductFormValues["category"] ?? "Home & living", price: product?.price ?? 0, stock: product?.stock ?? 0 });
+    }
+  }, [open, product, reset]);
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) reset(); onOpenChange(nextOpen); }}>

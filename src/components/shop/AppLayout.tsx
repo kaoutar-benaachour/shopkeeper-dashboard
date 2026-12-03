@@ -36,7 +36,7 @@ function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigat
   );
 }
 
-function NavigationLink({ to, title, Icon, active, onNavigate }: { to: "/" | "/products" | "/sales"; title: string; Icon: (typeof navItems)[number]["icon"]; active: boolean; onNavigate?: () => void }) {
+function NavigationLink({ to, title, Icon, active, onNavigate }: { to: "/" | "/products" | "/sales"; title: string; Icon: (typeof navItems)[number]["icon"]; active: boolean; onNavigate: (() => void) | undefined }) {
   return (
     <Link
       to={to}
