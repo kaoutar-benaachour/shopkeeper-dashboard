@@ -34,7 +34,7 @@ export const Route = createFileRoute("/products")({
 
 const productSchema = z.object({
   name: z.string().trim().min(2, "Enter at least 2 characters.").max(80, "Use 80 characters or fewer."),
-  category: z.enum(["Accessories", "Beauty", "Home & living", "Pantry"], { error: "Choose a category." }),
+  category: z.enum(["Accessories", "Beauty", "Home & living", "Pantry"], { message: "Choose a category." }),
   price: z.coerce.number().positive("Price must be greater than zero.").finite("Enter a valid price."),
   stock: z.coerce.number().int("Stock must be a whole number.").min(0, "Stock cannot be negative."),
 });

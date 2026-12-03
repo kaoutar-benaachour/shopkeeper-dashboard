@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { format, isWithinInterval, parseISO, startOfDay } from "date-fns";
+import { format, parseISO, startOfDay } from "date-fns";
 import { CalendarDays, RotateCcw } from "lucide-react";
 
 import { AppLayout } from "@/components/shop/AppLayout";

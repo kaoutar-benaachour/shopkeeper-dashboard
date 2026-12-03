@@ -29,20 +29,25 @@ function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigat
       {navItems.map(({ title, to, icon: Icon }) => {
         const active = pathname === to;
         return (
-          <Link
-            key={to}
-            to={to}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={`group flex h-10 items-center gap-3 px-3 text-sm font-medium transition-colors ${active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground"}`}
-          >
-            <Icon className={`size-[18px] shrink-0 ${active ? "text-primary" : ""}`} aria-hidden="true" />
-            <span>{title}</span>
-            {active && <span className="ml-auto h-5 w-0.5 bg-primary" aria-hidden="true" />}
-          </Link>
+          <NavigationLink key={to} to={to} title={title} Icon={Icon} active={active} onNavigate={onNavigate} />
         );
       })}
     </nav>
+  );
+}
+
+function NavigationLink({ to, title, Icon, active, onNavigate }: { to: "/" | "/products" | "/sales"; title: string; Icon: (typeof navItems)[number]["icon"]; active: boolean; onNavigate?: () => void }) {
+  return (
+    <Link
+      to={to}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`group flex h-10 items-center gap-3 px-3 text-sm font-medium transition-colors ${active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground"}`}
+    >
+      <Icon className={`size-[18px] shrink-0 ${active ? "text-primary" : ""}`} aria-hidden="true" />
+      <span>{title}</span>
+      {active && <span className="ml-auto h-5 w-0.5 bg-primary" aria-hidden="true" />}
+    </Link>
   );
 }
 
