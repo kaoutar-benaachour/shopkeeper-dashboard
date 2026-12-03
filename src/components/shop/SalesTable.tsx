@@ -1,11 +1,15 @@
 import { format } from "date-fns";
 
 import type { Sale } from "@/data/shop-data";
+import { useShopData } from "@/components/shop/ShopDataProvider";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type SalesTableProps = { sales: Sale[]; showCustomer?: boolean };
 
 export function SalesTable({ sales, showCustomer = false }: SalesTableProps) {
+  const { shopSettings } = useShopData();
+  const currency = shopSettings?.currency ?? "MAD";
+
   return (
     <Table>
       <TableHeader>
@@ -27,7 +31,7 @@ export function SalesTable({ sales, showCustomer = false }: SalesTableProps) {
             {showCustomer && <TableCell className="text-muted-foreground">{sale.customer}</TableCell>}
             <TableCell className="text-right tabular-nums">{sale.quantity}</TableCell>
             <TableCell className="whitespace-nowrap pr-5 text-right font-semibold tabular-nums">
-              {sale.total.toLocaleString("en-US")} <span className="text-xs font-normal text-muted-foreground">MAD</span>
+              {sale.total.toLocaleString("en-US")} <span className="text-xs font-normal text-muted-foreground">{currency}</span>
             </TableCell>
           </TableRow>
         ))}

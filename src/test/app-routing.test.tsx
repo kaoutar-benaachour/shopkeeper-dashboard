@@ -27,9 +27,27 @@ describe("App routing", () => {
     expect(router.matchRoutes("/settings").at(-1)?.routeId).toBe("/settings");
   });
 
-  it("matches the sales page with the new sale flow", () => {
+  it("matches the sales page", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/sales").at(-1)?.routeId).toBe("/sales");
+  });
+
+  it("matches the products page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/products").at(-1)?.routeId).toBe("/products");
+  });
+
+  it("matches the forgot-password page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/forgot-password").at(-1)?.routeId).toBe("/forgot-password");
+  });
+
+  it("matches the reset-password page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/reset-password").at(-1)?.routeId).toBe("/reset-password");
   });
 });

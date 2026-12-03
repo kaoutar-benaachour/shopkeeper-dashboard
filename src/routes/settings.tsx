@@ -35,9 +35,9 @@ function SettingsPage() {
               <TabsTrigger value="security" className="h-10 gap-2 rounded-sm border-b-2 border-transparent px-2 text-xs text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-muted/70 data-[state=active]:text-foreground sm:px-4 sm:text-sm"><KeyRound className="size-4" /><span>Security</span></TabsTrigger>
             </TabsList>
           </div>
-          <TabsContent value="profile" forceMount className="m-0 p-4 sm:p-6 lg:p-8"><ProfileSettingsForm /></TabsContent>
-          <TabsContent value="shop" forceMount className="m-0 p-4 sm:p-6 lg:p-8"><ShopSettingsForm /></TabsContent>
-          <TabsContent value="security" forceMount className="m-0 p-4 sm:p-6 lg:p-8"><SecuritySettingsForm /></TabsContent>
+          <TabsContent value="profile" className="m-0 p-4 sm:p-6 lg:p-8"><ProfileSettingsForm /></TabsContent>
+          <TabsContent value="shop" className="m-0 p-4 sm:p-6 lg:p-8"><ShopSettingsForm /></TabsContent>
+          <TabsContent value="security" className="m-0 p-4 sm:p-6 lg:p-8"><SecuritySettingsForm /></TabsContent>
         </Tabs>
       </section>
     </AppLayout>
