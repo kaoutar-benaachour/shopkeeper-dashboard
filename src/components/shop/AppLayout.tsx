@@ -100,14 +100,7 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
   const [authChecked, setAuthChecked] = useState(false);
 
   const navigate = useNavigate();
-  const {
-    signOut,
-    authReady,
-    isAuthenticated,
-    loadError,
-    profile,
-    shopSettings,
-  } = useShopData();
+  const { signOut, authReady, isAuthenticated, loadError, profile, shopSettings } = useShopData();
 
   // Use saved account/shop values, with demo labels while they load.
   const shopName = shopSettings?.shop_name ?? "Atelier";
@@ -196,7 +189,9 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
           <div className={`flex items-center gap-3 px-2 py-2 ${collapsed ? "justify-center" : ""}`}>
             <Avatar className="size-9 rounded-md">
               <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
-              <AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">{initials || "U"}</AvatarFallback>
+              <AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">
+                {initials || "U"}
+              </AvatarFallback>
             </Avatar>
             {!collapsed && (
               <div className="min-w-0">
@@ -258,7 +253,9 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
                   <div className="flex items-center gap-3">
                     <Avatar className="size-9 rounded-md">
                       <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
-                      <AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">{initials || "U"}</AvatarFallback>
+                      <AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">
+                        {initials || "U"}
+                      </AvatarFallback>
                     </Avatar>
                     <div>
                       <p className="text-sm font-medium">{userName}</p>
@@ -298,7 +295,9 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
                 <Button variant="ghost" className="gap-2 px-1.5 sm:px-2">
                   <Avatar className="size-8 rounded-md">
                     <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
-                    <AvatarFallback className="rounded-md bg-primary text-xs font-semibold text-primary-foreground">{initials || "U"}</AvatarFallback>
+                    <AvatarFallback className="rounded-md bg-primary text-xs font-semibold text-primary-foreground">
+                      {initials || "U"}
+                    </AvatarFallback>
                   </Avatar>
                   <span className="hidden text-sm font-medium sm:block">{firstName}</span>
                   <ChevronDown className="hidden size-3 text-muted-foreground sm:block" />

@@ -2,7 +2,14 @@ import { format } from "date-fns";
 
 import type { Sale } from "@/data/shop-data";
 import { useShopData } from "@/components/shop/ShopDataProvider";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type SalesTableProps = { sales: Sale[]; showCustomer?: boolean };
 
@@ -28,16 +35,22 @@ export function SalesTable({ sales, showCustomer = false }: SalesTableProps) {
               {format(new Date(sale.date), showCustomer ? "MMM d, yyyy · HH:mm" : "MMM d")}
             </TableCell>
             <TableCell className="min-w-36 font-medium">{sale.productName}</TableCell>
-            {showCustomer && <TableCell className="text-muted-foreground">{sale.customer}</TableCell>}
+            {showCustomer && (
+              <TableCell className="text-muted-foreground">{sale.customer}</TableCell>
+            )}
             <TableCell className="text-right tabular-nums">{sale.quantity}</TableCell>
             <TableCell className="whitespace-nowrap pr-5 text-right font-semibold tabular-nums">
-              {sale.total.toLocaleString("en-US")} <span className="text-xs font-normal text-muted-foreground">{currency}</span>
+              {sale.total.toLocaleString("en-US")}{" "}
+              <span className="text-xs font-normal text-muted-foreground">{currency}</span>
             </TableCell>
           </TableRow>
         ))}
         {sales.length === 0 && (
           <TableRow>
-            <TableCell colSpan={showCustomer ? 5 : 4} className="h-28 text-center text-muted-foreground">
+            <TableCell
+              colSpan={showCustomer ? 5 : 4}
+              className="h-28 text-center text-muted-foreground"
+            >
               No sales match your filters.
             </TableCell>
           </TableRow>

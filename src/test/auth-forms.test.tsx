@@ -128,7 +128,9 @@ describe("forgot-password form", () => {
     await waitFor(() => {
       expect(formMocks.sendPasswordResetLink).toHaveBeenCalledWith("owner@example.com");
     });
-    expect(await screen.findByText(/check your email or the laravel mail log/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/check your email or the laravel mail log/i),
+    ).toBeInTheDocument();
     expect(formMocks.toastSuccess).toHaveBeenCalled();
   });
 });

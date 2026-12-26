@@ -21,7 +21,9 @@ export function StatCard({ label, value, detail, icon: Icon, tone }: StatCardPro
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-3 truncate font-display text-2xl font-bold tabular-nums sm:text-[1.8rem]">{value}</p>
+          <p className="mt-3 truncate font-display text-2xl font-bold tabular-nums sm:text-[1.8rem]">
+            {value}
+          </p>
         </div>
         <span className={`grid size-10 shrink-0 place-items-center rounded-md ${iconTone[tone]}`}>
           <Icon className="size-[18px]" aria-hidden="true" />
