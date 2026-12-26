@@ -37,15 +37,6 @@ export function LoginForm() {
     }
   }, [setValue]);
 
-  // const submit = async ({ email }: LoginValues) => {
-  //   setLoading(true);
-  //   await new Promise((resolve) => window.setTimeout(resolve, 650));
-  //   if (rememberMe) window.localStorage.setItem("atelier-demo-email", email);
-  //   else window.localStorage.removeItem("atelier-demo-email");
-  //   setLoading(false);
-  //   await navigate({ to: "/" });
-  // };
-
   const submit = async ({ email, password }: LoginValues) => {
     setLoading(true);
 

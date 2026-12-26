@@ -1,34 +1,59 @@
 # Shopkeeper Dashboard
 
-Build a responsive admin dashboard for a small shop to manage inventory and sales. Use React, Tailwind CSS and shadcn/ui. Use mock data only (no backend yet), kept in a separate file so I can replace it with API calls later.
+A responsive admin dashboard for a small shop, used to manage products, stock and sales. It is the frontend of a full-stack app; the REST API is built with Laravel in [shop-admin-dashboard-back](https://github.com/kaoutar-benaachour/shop-admin-dashboard-back).
 
-Pages:
+**Live demo:** [shopkeeper-dashboard-mu.vercel.app](https://shopkeeper-dashboard-mu.vercel.app/)
 
-1. Dashboard: 4 stat cards (total sales today, products in stock, low-stock items, orders this week), a line chart of sales over the last 30 days, and a table of the 5 latest sales.
+Sign in with the shared demo account:
 
-2. Products: searchable table with name, category, price (in MAD), stock quantity and a status badge (In stock / Low stock / Out of stock). Add, edit and delete using a dialog form with validation.
+- **Email:** `demo@example.com`
+- **Password:** `AtelierDemo-Visit-Now!`
 
-3. Sales: table of sales with date, product, quantity and total, plus a date filter.
+The demo uses sample data. Its profile and password cannot be changed.
 
-Layout: left sidebar with navigation (collapses on mobile), top bar with a search field and user menu. Clean, modern, light and dark mode, blue as the main color. Use clear component names and split the code into small reusable components.
+## Tech stack
 
-This project was built with [Lovable](https://lovable.dev).
+- **React 19** and **TypeScript**
+- **TanStack Start / Router** for routing
+- **Tailwind CSS** and **shadcn/ui** for the interface, **Recharts** for charts
+- **React Hook Form** and **Zod** for form validation
+- **Vitest** and **Testing Library** for tests
+- Hosted on **Vercel**; the API is a separate Laravel app
 
-## Build with Lovable
+## Features
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/46a09b88-ebb9-4528-8236-f74f5ba92939).
+- **Dashboard:** today's sales, products in stock, low-stock items and weekly orders, a 30-day sales chart and the latest sales
+- **Products:** server-side search (debounced, with stale responses ignored), stock status badges, and add / edit / delete forms with validation
+- **Sales:** sales history with date and text filters, total revenue for the filtered result, and a dialog for recording new sales
+- **Account:** sign-in with token authentication, forgot / reset password, profile with photo upload, shop settings and password change
+- Light and dark mode, with a sidebar that collapses on mobile
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+All data access goes through a small typed API client (`src/lib/api.ts`, `src/lib/shop-api.ts`). It adds the bearer token, maps Laravel's snake_case fields to camelCase, and turns validation errors into readable messages.
 
-## Development
+## Running locally
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js 20+ and the [Laravel API](https://github.com/kaoutar-benaachour/shop-admin-dashboard-back) running locally.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+git clone https://github.com/kaoutar-benaachour/shopkeeper-dashboard.git
+cd shopkeeper-dashboard
+npm install
+cp .env.example .env.local
 npm run dev
+```
+
+In `.env.local`, set `VITE_API_BASE_URL` to the API's address (by default `http://127.0.0.1:8000/api`). `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` are optional; when set, the login page shows them.
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests cover the API client, routing, the login and password reset forms, and the validation rules. They run on GitHub Actions on every push to `main`.
+
+## Build
+
+```bash
+npm run build
 ```

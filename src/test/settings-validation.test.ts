@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { loginSchema, profileSchema, securitySchema, shopSettingsSchema } from "@/lib/settings-validation";
 
-describe("mock login validation", () => {
+describe("login validation", () => {
   it("requires a valid email and a password of at least eight characters", () => {
     expect(loginSchema.safeParse({ email: "owner@atelier.ma", password: "password8" }).success).toBe(true);
     expect(loginSchema.safeParse({ email: "owner-at-atelier", password: "password8" }).success).toBe(false);
