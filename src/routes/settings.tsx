@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { KeyRound, Store, UserRound } from "lucide-react";
 
@@ -29,38 +28,31 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
-  const [search, setSearch] = useState("");
   const { profile, loading } = useShopData();
   const isDemoAccount = profile?.is_demo === true;
   const showSecurityTab = !loading && profile !== null && !isDemoAccount;
 
   return (
-    <AppLayout
-      title="Settings"
-      subtitle="Manage your profile and shop preferences"
-      search={search}
-      onSearchChange={setSearch}
-    >
-      <div className="mb-6">
-        <p className="text-sm text-muted-foreground">Your account and storefront preferences.</p>
-        <h2 className="mt-1 font-display text-xl font-bold">Settings</h2>
-      </div>
-      <section className="border border-border bg-card" aria-label="Shop settings">
+    <AppLayout title="Settings" subtitle="Manage your profile and shop preferences">
+      <section
+        className="overflow-hidden rounded-2xl border border-border bg-card"
+        aria-label="Shop settings"
+      >
         <Tabs defaultValue="profile" className="w-full">
-          <div className="border-b border-border px-3 pt-3 sm:px-5 sm:pt-4">
+          <div className="border-b border-border p-3 sm:p-4">
             <TabsList
-              className={`grid h-auto w-full ${showSecurityTab ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-md bg-transparent p-0 sm:w-auto sm:justify-start sm:gap-2`}
+              className={`grid h-auto w-full ${showSecurityTab ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-md bg-transparent p-0 sm:inline-grid sm:w-auto sm:gap-2`}
             >
               <TabsTrigger
                 value="profile"
-                className="h-10 gap-2 rounded-sm border-b-2 border-transparent px-2 text-xs text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-muted/70 data-[state=active]:text-foreground sm:px-4 sm:text-sm"
+                className="h-10 gap-2 rounded-lg px-2 text-sm text-muted-foreground shadow-none data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-none sm:px-4"
               >
                 <UserRound className="size-4" />
                 <span>Profile</span>
               </TabsTrigger>
               <TabsTrigger
                 value="shop"
-                className="h-10 gap-2 rounded-sm border-b-2 border-transparent px-2 text-xs text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-muted/70 data-[state=active]:text-foreground sm:px-4 sm:text-sm"
+                className="h-10 gap-2 rounded-lg px-2 text-sm text-muted-foreground shadow-none data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-none sm:px-4"
               >
                 <Store className="size-4" />
                 <span>Shop</span>
@@ -68,7 +60,7 @@ function SettingsPage() {
               {showSecurityTab && (
                 <TabsTrigger
                   value="security"
-                  className="h-10 gap-2 rounded-sm border-b-2 border-transparent px-2 text-xs text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-muted/70 data-[state=active]:text-foreground sm:px-4 sm:text-sm"
+                  className="h-10 gap-2 rounded-lg px-2 text-sm text-muted-foreground shadow-none data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-none sm:px-4"
                 >
                   <KeyRound className="size-4" />
                   <span>Security</span>
@@ -78,7 +70,7 @@ function SettingsPage() {
           </div>
           <TabsContent value="profile" className="m-0 p-4 sm:p-6 lg:p-8">
             {isDemoAccount ? (
-              <div className="max-w-2xl rounded-md border border-border bg-muted/40 p-4">
+              <div className="max-w-2xl rounded-lg bg-muted p-5">
                 <h2 className="font-display text-lg font-bold">Shared demo profile</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Account details are read-only for the shared demo login.

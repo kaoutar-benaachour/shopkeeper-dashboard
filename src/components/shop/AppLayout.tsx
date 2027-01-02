@@ -1,133 +1,165 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Boxes,
-  ChartNoAxesCombined,
-  ChevronDown,
-  Command,
+  ChevronsUpDown,
   LayoutDashboard,
+  LogOut,
   Menu,
   Moon,
-  Search,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Receipt,
   Settings2,
   Sun,
-  LogOut,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useShopData } from "@/components/shop/ShopDataProvider";
+import { getInitials } from "@/lib/initials";
+import { LogoMark } from "@/components/shop/Zellige";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useShopData } from "@/components/shop/ShopDataProvider";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const navItems = [
   { title: "Dashboard", to: "/", icon: LayoutDashboard },
-  { title: "Products", to: "/products", icon: Boxes },
-  { title: "Sales", to: "/sales", icon: ChartNoAxesCombined },
+  { title: "Products", to: "/products", icon: Package },
+  { title: "Sales", to: "/sales", icon: Receipt },
   { title: "Settings", to: "/settings", icon: Settings2 },
 ] as const;
 
 type AppLayoutProps = {
   title: string;
   subtitle: string;
-  search: string;
-  onSearchChange: (value: string) => void;
+  actions?: ReactNode;
   children: ReactNode;
 };
 
-function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
-  return (
-    <nav aria-label="Main navigation" className="space-y-1">
-      {navItems.map(({ title, to, icon: Icon }) => {
-        const active = pathname === to;
-        return (
-          <NavigationLink
-            key={to}
-            to={to}
-            title={title}
-            Icon={Icon}
-            active={active}
-            onNavigate={onNavigate}
-          />
-        );
-      })}
-    </nav>
-  );
-}
+type SidebarProps = {
+  collapsed?: boolean;
+  dark: boolean;
+  onToggleTheme: () => void;
+  onSignOut: () => void;
+  onNavigate?: () => void;
+};
 
-function NavigationLink({
-  to,
-  title,
-  Icon,
-  active,
-  onNavigate,
-}: {
-  to: "/" | "/products" | "/sales" | "/settings";
-  title: string;
-  Icon: (typeof navItems)[number]["icon"];
-  active: boolean;
-  onNavigate: (() => void) | undefined;
-}) {
-  return (
-    <Link
-      to={to}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={`group flex h-10 items-center gap-3 px-3 text-sm font-medium transition-colors ${active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground"}`}
-    >
-      <Icon className={`size-[18px] shrink-0 ${active ? "text-primary" : ""}`} aria-hidden="true" />
-      <span>{title}</span>
-      {active && <span className="ml-auto h-5 w-0.5 bg-primary" aria-hidden="true" />}
-    </Link>
-  );
-}
-
-export function AppLayout({ title, subtitle, search, onSearchChange, children }: AppLayoutProps) {
+function Sidebar({ collapsed = false, dark, onToggleTheme, onSignOut, onNavigate }: SidebarProps) {
   const pathname = useRouterState({ select: (router) => router.location.pathname });
-  const [collapsed, setCollapsed] = useState(false);
-  const [dark, setDark] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-
-  const navigate = useNavigate();
-  const { signOut, authReady, isAuthenticated, loadError, profile, shopSettings } = useShopData();
+  const { profile, shopSettings } = useShopData();
 
   // Use saved account/shop values, with demo labels while they load.
   const shopName = shopSettings?.shop_name ?? "Atelier";
   const userName = profile?.name ?? "Store owner";
-  const firstName = userName.split(" ")[0];
-  const initials = userName
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(userName);
+
+  return (
+    <div className="flex h-full flex-col bg-sidebar px-3 py-5 text-sidebar-foreground">
+      <div className={`flex items-center gap-3 ${collapsed ? "justify-center" : "px-3"}`}>
+        <LogoMark />
+        {!collapsed && (
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-bold leading-tight">{shopName}</p>
+            {shopSettings?.city && (
+              <p className="truncate text-xs text-sidebar-foreground/65">{shopSettings.city}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <nav aria-label="Main navigation" className="mt-9 space-y-1">
+        {navItems.map(({ title, to, icon: Icon }) => {
+          const active = pathname === to;
+          return (
+            <Link
+              key={to}
+              to={to}
+              onClick={() => onNavigate?.()}
+              aria-current={active ? "page" : undefined}
+              aria-label={title}
+              title={collapsed ? title : undefined}
+              className={`flex h-11 items-center gap-3 rounded-lg text-[15px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/75 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"}`}
+            >
+              <Icon
+                className={`size-[18px] shrink-0 ${active ? "text-saffron" : ""}`}
+                aria-hidden="true"
+              />
+              {!collapsed && title}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Account menu"
+            className={`mt-auto flex w-full cursor-pointer items-center gap-3 rounded-lg p-2 text-left outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring ${collapsed ? "justify-center" : ""}`}
+          >
+            <Avatar className="size-9">
+              <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
+              <AvatarFallback className="bg-saffron text-xs font-bold text-sidebar">
+                {initials || "U"}
+              </AvatarFallback>
+            </Avatar>
+            {!collapsed && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{userName}</span>
+                  <span className="block truncate text-xs text-sidebar-foreground/65">
+                    {profile?.is_demo ? "Shared demo" : "Store owner"}
+                  </span>
+                </span>
+                <ChevronsUpDown className="size-4 text-sidebar-foreground/60" aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" side="top" className="w-56">
+          <DropdownMenuItem onSelect={onToggleTheme}>
+            {dark ? <Sun /> : <Moon />}
+            {dark ? "Switch to light theme" : "Switch to dark theme"}
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/settings" onClick={() => onNavigate?.()}>
+              <Settings2 /> Settings
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={onSignOut}>
+            <LogOut /> Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+export function AppLayout({ title, subtitle, actions, children }: AppLayoutProps) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [dark, setDark] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const navigate = useNavigate();
+  const { signOut, authReady, isAuthenticated, loadError, shopSettings } = useShopData();
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("atelier-theme");
-    setDark(savedTheme === "dark");
-    document.documentElement.classList.toggle("dark", savedTheme === "dark");
+    const savedDark = window.localStorage.getItem("atelier-theme") === "dark";
+    setDark(savedDark);
+    document.documentElement.classList.toggle("dark", savedDark);
+    setCollapsed(window.localStorage.getItem("atelier-sidebar") === "collapsed");
   }, []);
 
   useEffect(() => {
-    if (!authReady) return;
-
-    if (isAuthenticated) {
-      setAuthChecked(true);
-    } else {
-      setAuthChecked(false);
-      void navigate({ to: "/login", replace: true });
-    }
+    if (authReady && !isAuthenticated) void navigate({ to: "/login", replace: true });
   }, [authReady, isAuthenticated, navigate]);
 
   const toggleTheme = () => {
@@ -135,6 +167,11 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
     setDark(nextDark);
     document.documentElement.classList.toggle("dark", nextDark);
     window.localStorage.setItem("atelier-theme", nextDark ? "dark" : "light");
+  };
+
+  const toggleSidebar = () => {
+    window.localStorage.setItem("atelier-sidebar", collapsed ? "open" : "collapsed");
+    setCollapsed(!collapsed);
   };
 
   const handleSignOut = async () => {
@@ -147,200 +184,82 @@ export function AppLayout({ title, subtitle, search, onSearchChange, children }:
     await navigate({ to: "/login" });
   };
 
-  if (!authChecked) {
+  if (!isAuthenticated) {
     return (
       <main
         className="flex min-h-screen items-center justify-center bg-background text-muted-foreground"
         aria-busy="true"
       >
-        <p>Checking your session...</p>
+        <p>Checking your session…</p>
       </main>
     );
   }
 
+  const sidebarProps = {
+    dark,
+    onToggleTheme: toggleTheme,
+    onSignOut: () => void handleSignOut(),
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:flex ${collapsed ? "w-[76px]" : "w-[248px]"}`}
+        className={`fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block ${collapsed ? "w-[76px]" : "w-[248px]"}`}
       >
-        <div
-          className={`flex h-[72px] items-center border-b border-sidebar-border ${collapsed ? "justify-center px-2" : "gap-3 px-6"}`}
-        >
-          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
-            <Command className="size-[18px]" aria-hidden="true" />
-          </span>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="font-display text-[15px] font-bold leading-tight">{shopName}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">SHOP MANAGEMENT</p>
-            </div>
-          )}
-        </div>
-        <div className={`px-3 pt-7 ${collapsed ? "px-2" : ""}`}>
-          {!collapsed && (
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase text-muted-foreground">
-              Workspace
-            </p>
-          )}
-          <NavigationLinks pathname={pathname} />
-        </div>
-        <div className="mt-auto p-3">
-          <Separator className="mb-3" />
-          <div className={`flex items-center gap-3 px-2 py-2 ${collapsed ? "justify-center" : ""}`}>
-            <Avatar className="size-9 rounded-md">
-              <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
-              <AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">
-                {initials || "U"}
-              </AvatarFallback>
-            </Avatar>
-            {!collapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{userName}</p>
-                <p className="text-xs text-muted-foreground">Store owner</p>
-              </div>
-            )}
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-2 w-full justify-center text-muted-foreground"
-            onClick={() => setCollapsed((value) => !value)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <ChevronDown
-              className={`size-4 transition-transform ${collapsed ? "-rotate-90" : "rotate-90"}`}
-            />
-            {!collapsed && <span className="text-xs">Collapse sidebar</span>}
-          </Button>
-        </div>
+        <Sidebar collapsed={collapsed} {...sidebarProps} />
       </aside>
 
       <div
-        className={`min-h-screen transition-[margin] duration-200 ${collapsed ? "lg:ml-[76px]" : "lg:ml-[248px]"}`}
+        className={`transition-[margin] duration-200 ${collapsed ? "lg:ml-[76px]" : "lg:ml-[248px]"}`}
       >
-        <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="lg:hidden"
-                  aria-label="Open navigation"
-                >
-                  <Menu />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] bg-sidebar p-0">
-                <SheetTitle className="sr-only">Main navigation</SheetTitle>
-                <div className="flex h-[72px] items-center gap-3 border-b border-sidebar-border px-6">
-                  <span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground">
-                    <Command className="size-[18px]" />
-                  </span>
-                  <div>
-                    <p className="font-display text-[15px] font-bold">{shopName}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">SHOP MANAGEMENT</p>
-                  </div>
-                </div>
-                <div className="px-4 pt-7">
-                  <p className="mb-3 px-3 text-[10px] font-bold uppercase text-muted-foreground">
-                    Workspace
-                  </p>
-                  <NavigationLinks pathname={pathname} onNavigate={() => setMobileNavOpen(false)} />
-                </div>
-                <div className="absolute inset-x-0 bottom-0 border-t border-sidebar-border p-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="size-9 rounded-md">
-                      <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
-                      <AvatarFallback className="rounded-md bg-info-soft text-xs font-semibold text-primary">
-                        {initials || "U"}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-sm font-medium">{userName}</p>
-                      <p className="text-xs text-muted-foreground">Store owner</p>
-                    </div>
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-lg font-bold sm:text-xl">{title}</h1>
-              <p className="hidden truncate text-xs text-muted-foreground sm:block">{subtitle}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="relative hidden w-[220px] md:block lg:w-[260px]">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                aria-label="Search products and sales"
-                placeholder="Search products and sales"
-                value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-                className="h-9 border-transparent bg-muted/75 pl-9 text-sm shadow-none focus-visible:border-input"
-              />
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-              title={dark ? "Switch to light theme" : "Switch to dark theme"}
+        <div className="sticky top-0 z-20 flex h-14 items-center gap-3 bg-sidebar px-3 text-sidebar-foreground lg:hidden">
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                aria-label="Open navigation"
+              >
+                <Menu />
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="w-[280px] border-0 p-0 [&>button]:text-sidebar-foreground"
             >
-              {dark ? <Sun /> : <Moon />}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-2 px-1.5 sm:px-2">
-                  <Avatar className="size-8 rounded-md">
-                    <AvatarImage src={profile?.profile_photo_url ?? undefined} alt="" />
-                    <AvatarFallback className="rounded-md bg-primary text-xs font-semibold text-primary-foreground">
-                      {initials || "U"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="hidden text-sm font-medium sm:block">{firstName}</span>
-                  <ChevronDown className="hidden size-3 text-muted-foreground sm:block" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuLabel>
-                  <p>{userName}</p>
-                  <p className="mt-1 text-xs font-normal text-muted-foreground">Store owner</p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/settings">
-                    <Settings2 /> Settings
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void handleSignOut()}>
-                  <LogOut />
-                  Sign out
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={toggleTheme}>
-                  {dark ? <Sun /> : <Moon />}
-                  {dark ? "Light appearance" : "Dark appearance"}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="mb-5 relative md:hidden">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label="Search products and sales"
-              placeholder="Search products and sales"
-              value={search}
-              onChange={(event) => onSearchChange(event.target.value)}
-              className="h-10 bg-card pl-9"
-            />
-          </div>
+              <SheetTitle className="sr-only">Main navigation</SheetTitle>
+              <Sidebar {...sidebarProps} onNavigate={() => setMobileNavOpen(false)} />
+            </SheetContent>
+          </Sheet>
+          <LogoMark className="size-6" />
+          <p className="truncate font-display font-bold">{shopSettings?.shop_name ?? "Atelier"}</p>
+        </div>
+
+        <main className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-ml-3 mt-0.5 hidden text-muted-foreground lg:inline-flex"
+                onClick={toggleSidebar}
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </Button>
+              <div className="min-w-0">
+                <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
+                <p className="mt-1 text-muted-foreground">{subtitle}</p>
+              </div>
+            </div>
+            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          </header>
           {loadError && (
             <div
               role="alert"
-              className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              className="mb-5 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
             >
               {loadError}
             </div>

@@ -3,10 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { Ellipsis, PackagePlus, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { AppLayout } from "@/components/shop/AppLayout";
-import { Badge } from "@/components/ui/badge";
+import { StockBadge } from "@/components/shop/StockBadge";
+import { ProductTile } from "@/components/shop/Zellige";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -50,7 +52,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { categoryOptions, type Product } from "@/data/shop-data";
-import { getInventoryStatus } from "@/lib/inventory";
+import { getInventoryStatus, type InventoryStatus } from "@/lib/inventory";
 import { useShopData } from "@/components/shop/ShopDataProvider";
 import { fetchProducts } from "@/lib/shop-api";
 import { toast } from "sonner";
@@ -234,8 +236,11 @@ function ProductFormDialog({
   );
 }
 
+const statusFilters = ["All", "In stock", "Low stock", "Out of stock"] as const;
+
 function ProductsPage() {
-  const { products, addProduct, updateProduct, deleteProduct, shopSettings } = useShopData();
+  const { products, loading, addProduct, updateProduct, deleteProduct, shopSettings } =
+    useShopData();
   const currency = shopSettings?.currency ?? "MAD";
   const lowStockThreshold = Number(shopSettings?.low_stock_threshold ?? 5);
   const [search, setSearch] = useState("");
@@ -246,7 +251,15 @@ function ProductsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
-  const visibleProducts = search.trim() ? (searchResults ?? []) : products;
+  const [statusFilter, setStatusFilter] = useState<"All" | InventoryStatus>("All");
+  const matchingProducts = search.trim() ? (searchResults ?? []) : products;
+  const withStatus = (filter: "All" | InventoryStatus) =>
+    filter === "All"
+      ? matchingProducts
+      : matchingProducts.filter(
+          (product) => getInventoryStatus(product.stock, lowStockThreshold) === filter,
+        );
+  const visibleProducts = withStatus(statusFilter);
 
   // Wait briefly after typing, then search on the server. Cleanup cancels stale
   // responses so a slower earlier request cannot replace the newest results.
@@ -323,45 +336,47 @@ function ProductsPage() {
     }
   };
 
-  const statusVariant = (stock: number) => {
-    const status = getInventoryStatus(stock, lowStockThreshold);
-    if (status === "In stock") return "bg-success-soft text-success border-transparent";
-    if (status === "Low stock") return "bg-warning-soft text-warning border-transparent";
-    return "bg-muted text-muted-foreground border-transparent";
-  };
-
   return (
     <AppLayout
       title="Products"
-      subtitle="Manage your inventory and stock levels"
-      search={search}
-      onSearchChange={setSearch}
-    >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">Keep your shelves in sync.</p>
-          <h2 className="mt-1 font-display text-xl font-bold">Product inventory</h2>
-        </div>
-        <Button onClick={openNewProduct}>
-          <Plus className="size-4" /> Add product
+      subtitle="Prices, stock levels and what needs reordering"
+      actions={
+        <Button size="lg" onClick={openNewProduct}>
+          <Plus /> Add product
         </Button>
-      </div>
-      <section className="border border-border bg-card" aria-label="Product inventory">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2">
-            <span className="font-display text-sm font-semibold">All products</span>
-            <Badge variant="secondary" className="rounded-sm px-1.5 font-medium">
-              {visibleProducts.length}
-            </Badge>
+      }
+    >
+      <section
+        className="overflow-hidden rounded-2xl border border-border bg-card"
+        aria-label="Product inventory"
+      >
+        <div className="flex flex-col-reverse gap-3 border-b border-border p-3 md:flex-row md:items-center md:justify-between sm:p-4">
+          <div
+            className="-mx-1 flex gap-1 overflow-x-auto px-1"
+            role="group"
+            aria-label="Filter by stock status"
+          >
+            {statusFilters.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={statusFilter === filter}
+                onClick={() => setStatusFilter(filter)}
+                className={`flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${statusFilter === filter ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {filter}
+                <span className="text-xs tabular-nums opacity-75">{withStatus(filter).length}</span>
+              </button>
+            ))}
           </div>
-          <div className="relative w-full sm:w-[250px]">
+          <div className="relative w-full md:w-[280px]">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Search products"
-              placeholder="Search products"
+              placeholder="Search by name or category"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="h-9 pl-9"
+              className="h-10 pl-9"
             />
           </div>
         </div>
@@ -369,9 +384,9 @@ function ProductsPage() {
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="pl-5">Product</TableHead>
-              <TableHead>Category</TableHead>
+              <TableHead className="hidden md:table-cell">Category</TableHead>
               <TableHead className="text-right">Price</TableHead>
-              <TableHead className="text-right">Stock</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Stock</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-12 pr-3">
                 <span className="sr-only">Actions</span>
@@ -379,6 +394,14 @@ function ProductsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {loading &&
+              Array.from({ length: 6 }, (_, index) => (
+                <TableRow key={index} className="hover:bg-transparent">
+                  <TableCell colSpan={6} className="px-5 py-3">
+                    <Skeleton className="h-10" />
+                  </TableCell>
+                </TableRow>
+              ))}
             {searchLoading && (
               <TableRow>
                 <TableCell colSpan={6} className="h-20 text-center text-muted-foreground">
@@ -394,34 +417,31 @@ function ProductsPage() {
               </TableRow>
             )}
             {visibleProducts.map((product) => {
-              const status = getInventoryStatus(product.stock, lowStockThreshold);
               return (
                 <TableRow key={product.id}>
-                  <TableCell className="min-w-[190px] pl-5">
+                  <TableCell className="py-3 pl-5">
                     <div className="flex items-center gap-3">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
-                        <PackagePlus className="size-4" />
-                      </span>
+                      <ProductTile name={product.name} />
                       <div>
                         <p className="font-medium">{product.name}</p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">{product.id}</p>
+                        <p className="text-[13px] text-muted-foreground md:hidden">
+                          {product.category}
+                        </p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
                     {product.category}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-right font-medium tabular-nums">
                     {product.price.toLocaleString("en-US")}{" "}
                     <span className="text-xs font-normal text-muted-foreground">{currency}</span>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{product.stock}</TableCell>
+                  <TableCell className="hidden text-right tabular-nums sm:table-cell">
+                    {product.stock}
+                  </TableCell>
                   <TableCell>
-                    <Badge
-                      className={`rounded-sm font-medium shadow-none ${statusVariant(product.stock)}`}
-                    >
-                      {status}
-                    </Badge>
+                    <StockBadge stock={product.stock} threshold={lowStockThreshold} />
                   </TableCell>
                   <TableCell className="pr-3">
                     <DropdownMenu>
@@ -450,12 +470,12 @@ function ProductsPage() {
                 </TableRow>
               );
             })}
-            {!searchLoading && !searchError && visibleProducts.length === 0 && (
+            {!loading && !searchLoading && !searchError && visibleProducts.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="h-36 text-center">
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <Search className="size-5" />
-                    <span>No products match your search.</span>
+                    <span>No products match these filters.</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -463,15 +483,6 @@ function ProductsPage() {
           </TableBody>
         </Table>
       </section>
-      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          {search.trim()
-            ? `${visibleProducts.length} matching products`
-            : `Showing ${visibleProducts.length} of ${products.length} products`}
-        </span>
-        <span>All prices in {currency}</span>
-      </div>
-
       <ProductFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
