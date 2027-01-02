@@ -31,6 +31,7 @@ import {
   updatePassword,
 } from "@/lib/shop-api";
 import { ApiError } from "@/lib/api";
+import { getInitials } from "@/lib/initials";
 import { useShopData } from "@/components/shop/ShopDataProvider";
 
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
@@ -41,9 +42,15 @@ function FieldError({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-function SaveButton({ loading = false }: { loading?: boolean }) {
+function SaveButton({
+  loading = false,
+  disabled = false,
+}: {
+  loading?: boolean;
+  disabled?: boolean;
+}) {
   return (
-    <Button type="submit" disabled={loading}>
+    <Button type="submit" disabled={loading || disabled}>
       {loading ? (
         <>
           <LoaderCircle className="animate-spin" /> Saving…
@@ -102,7 +109,7 @@ function SecurityPasswordField({
 }
 
 export function ProfileSettingsForm() {
-  const { setProfile } = useShopData();
+  const { profile: savedProfile, setProfile } = useShopData();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [savedPhotoUrl, setSavedPhotoUrl] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -115,7 +122,11 @@ export function ProfileSettingsForm() {
     formState: { errors, isSubmitting },
   } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: "Salma Benali", email: "salma@atelier.ma", phone: "+212 6 12 34 56 78" },
+    defaultValues: {
+      name: savedProfile?.name ?? "",
+      email: savedProfile?.email ?? "",
+      phone: savedProfile?.phone ?? "",
+    },
   });
 
   useEffect(
@@ -210,7 +221,7 @@ export function ProfileSettingsForm() {
         <Avatar className="size-[72px] rounded-full border border-border">
           <AvatarImage src={photoUrl ?? undefined} alt="Profile preview" />
           <AvatarFallback className="bg-info-soft text-lg font-semibold text-primary">
-            SB
+            {getInitials(savedProfile?.name ?? "") || "U"}
           </AvatarFallback>
         </Avatar>
         <div className="space-y-1.5">
@@ -274,7 +285,7 @@ export function ProfileSettingsForm() {
           {errors.phone && <FieldError id="profile-phone-error">{errors.phone.message}</FieldError>}
         </div>
       </div>
-      <SaveButton loading={loadingProfile || isSubmitting} />
+      <SaveButton loading={isSubmitting} disabled={loadingProfile} />
     </form>
   );
 }
@@ -432,7 +443,7 @@ export function ShopSettingsForm() {
         </div>
       </div>
 
-      <SaveButton loading={loadingSettings || isSubmitting} />
+      <SaveButton loading={isSubmitting} disabled={loadingSettings} />
     </form>
   );
 }

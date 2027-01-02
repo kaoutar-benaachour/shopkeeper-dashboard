@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { format, parseISO } from "date-fns";
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, RotateCcw } from "lucide-react";
+import { format, subDays } from "date-fns";
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppLayout } from "@/components/shop/AppLayout";
@@ -10,6 +10,7 @@ import { useShopData } from "@/components/shop/ShopDataProvider";
 import { SalesTable } from "@/components/shop/SalesTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { NewSaleFormValues } from "@/lib/sales-validation";
 import { fetchSales, type SalesPage } from "@/lib/shop-api";
 
@@ -27,10 +28,18 @@ export const Route = createFileRoute("/sales")({
   component: SalesPage,
 });
 
+const datePresets = [
+  { label: "All time", days: null },
+  { label: "Today", days: 1 },
+  { label: "7 days", days: 7 },
+  { label: "30 days", days: 30 },
+] as const;
+
 function SalesPage() {
   const { products, addSale, shopSettings } = useShopData();
   const currency = shopSettings?.currency ?? "MAD";
   const [search, setSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [newSaleOpen, setNewSaleOpen] = useState(false);
@@ -39,6 +48,15 @@ function SalesPage() {
   const [salesPage, setSalesPage] = useState<SalesPage | null>(null);
   const [salesLoading, setSalesLoading] = useState(true);
 
+  // Wait for a pause in typing before asking the server for matching sales.
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setSearchTerm(search.trim());
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [search]);
+
   useEffect(() => {
     let cancelled = false;
     setSalesLoading(true);
@@ -46,7 +64,7 @@ function SalesPage() {
       page,
       ...(fromDate ? { from: fromDate } : {}),
       ...(toDate ? { to: toDate } : {}),
-      ...(search ? { search } : {}),
+      ...(searchTerm ? { search: searchTerm } : {}),
     })
       .then((result) => {
         if (!cancelled) setSalesPage(result);
@@ -61,7 +79,7 @@ function SalesPage() {
     return () => {
       cancelled = true;
     };
-  }, [fromDate, toDate, search, page, refreshKey]);
+  }, [fromDate, toDate, searchTerm, page, refreshKey]);
 
   const filteredSales = salesPage?.data ?? [];
   const total = salesPage?.filteredRevenue ?? 0;
@@ -78,102 +96,109 @@ function SalesPage() {
     }
   };
 
+  const today = format(new Date(), "yyyy-MM-dd");
+  const presetStart = (days: number | null) =>
+    days === null ? "" : format(subDays(new Date(), days - 1), "yyyy-MM-dd");
+  const setDates = (from: string, to: string) => {
+    setFromDate(from);
+    setToDate(to);
+    setPage(1);
+  };
+
   return (
     <AppLayout
       title="Sales"
-      subtitle="Track your shop transactions"
-      search={search}
-      onSearchChange={(value) => {
-        setSearch(value);
-        setPage(1);
-      }}
+      subtitle="Every checkout, searchable by product or customer"
+      actions={
+        <Button size="lg" onClick={() => setNewSaleOpen(true)}>
+          <Plus /> New sale
+        </Button>
+      }
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">A clear view of every checkout.</p>
-          <h2 className="mt-1 font-display text-xl font-bold">Sales history</h2>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-4">
-          <div className="text-right">
-            <p className="text-xs text-muted-foreground">Filtered revenue</p>
-            <p className="mt-1 font-display text-lg font-bold tabular-nums">
+      <section
+        className="overflow-hidden rounded-2xl border border-border bg-card"
+        aria-label="Sales history"
+      >
+        <dl className="grid grid-cols-2 divide-x divide-border border-b border-border">
+          <div className="px-5 py-4">
+            <dt className="text-sm text-muted-foreground">Revenue</dt>
+            <dd className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {total.toLocaleString("en-US")}{" "}
-              <span className="text-sm font-medium text-muted-foreground">{currency}</span>
-            </p>
+              <span className="text-base font-semibold text-muted-foreground">{currency}</span>
+            </dd>
           </div>
-          <Button onClick={() => setNewSaleOpen(true)}>
-            <Plus className="size-4" /> New sale
-          </Button>
-        </div>
-      </div>
-      <section className="border border-border bg-card" aria-label="Sales history">
-        <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div>
-            <p className="font-display text-sm font-semibold">All transactions</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {salesPage?.total ?? 0} sales recorded
-            </p>
+          <div className="px-5 py-4">
+            <dt className="text-sm text-muted-foreground">Sales</dt>
+            <dd className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              {(salesPage?.total ?? 0).toLocaleString("en-US")}
+            </dd>
           </div>
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="grid gap-1 text-[11px] font-medium text-muted-foreground">
-              <span>From</span>
-              <div className="relative">
-                <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2" />
-                <Input
-                  aria-label="From date"
-                  type="date"
-                  value={fromDate}
-                  max={toDate || undefined}
-                  onChange={(event) => {
-                    setFromDate(event.target.value);
-                    setPage(1);
-                  }}
-                  className="h-9 w-[145px] pl-8 text-xs"
-                />
-              </div>
-            </label>
-            <label className="grid gap-1 text-[11px] font-medium text-muted-foreground">
-              <span>To</span>
-              <div className="relative">
-                <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2" />
-                <Input
-                  aria-label="To date"
-                  type="date"
-                  value={toDate}
-                  min={fromDate || undefined}
-                  onChange={(event) => {
-                    setToDate(event.target.value);
-                    setPage(1);
-                  }}
-                  className="h-9 w-[145px] pl-8 text-xs"
-                />
-              </div>
-            </label>
-            {(fromDate || toDate) && (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Clear date filter"
-                title="Clear date filter"
-                className="mb-0.5"
-                onClick={() => {
-                  setFromDate("");
-                  setToDate("");
-                  setPage(1);
-                }}
-              >
-                <RotateCcw className="size-4" />
-              </Button>
-            )}
+        </dl>
+        <div className="flex flex-col gap-3 border-b border-border p-3 sm:p-4 xl:flex-row xl:items-center">
+          <div className="relative w-full xl:mr-auto xl:w-[300px]">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              aria-label="Search sales"
+              placeholder="Search by product or customer"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-10 pl-9"
+            />
+          </div>
+          <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Date range">
+            {datePresets.map(({ label, days }) => {
+              const from = presetStart(days);
+              const to = days === null ? "" : today;
+              const active = fromDate === from && toDate === to;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDates(from, to)}
+                  className={`h-9 cursor-pointer whitespace-nowrap rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Input
+              aria-label="From date"
+              type="date"
+              value={fromDate}
+              max={toDate || undefined}
+              onChange={(event) => setDates(event.target.value, toDate)}
+              className="h-10 min-w-0 flex-1 px-2 sm:px-3 xl:w-[150px]"
+            />
+            to
+            <Input
+              aria-label="To date"
+              type="date"
+              value={toDate}
+              min={fromDate || undefined}
+              onChange={(event) => setDates(fromDate, event.target.value)}
+              className="h-10 min-w-0 flex-1 px-2 sm:px-3 xl:w-[150px]"
+            />
           </div>
         </div>
-        {salesLoading ? (
-          <p className="px-5 py-10 text-center text-sm text-muted-foreground">Loading sales...</p>
+        {salesLoading && !salesPage ? (
+          <div className="space-y-3 p-5" aria-busy="true" aria-label="Loading sales">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="h-10" />
+            ))}
+          </div>
         ) : (
-          <SalesTable sales={filteredSales} showCustomer />
+          <div
+            className={`transition-opacity ${salesLoading ? "opacity-50" : ""}`}
+            aria-busy={salesLoading}
+          >
+            <SalesTable sales={filteredSales} showCustomer />
+          </div>
         )}
         <div className="flex items-center justify-between border-t border-border px-4 py-3 sm:px-5">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Page {salesPage?.currentPage ?? 1} of {salesPage?.lastPage ?? 1}
           </p>
           <div className="flex gap-2">
@@ -196,11 +221,6 @@ function SalesPage() {
           </div>
         </div>
       </section>
-      <p className="mt-3 text-xs text-muted-foreground">
-        {fromDate || toDate
-          ? `Filtered ${fromDate ? format(parseISO(fromDate), "MMM d, yyyy") : "all time"} – ${toDate ? format(parseISO(toDate), "MMM d, yyyy") : "today"}`
-          : "Showing all recorded sales"}
-      </p>
       <NewSaleDialog
         open={newSaleOpen}
         onOpenChange={setNewSaleOpen}

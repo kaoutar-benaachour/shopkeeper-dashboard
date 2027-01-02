@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, LoaderCircle, Mail, Store } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -12,6 +12,9 @@ import { Label } from "@/components/ui/label";
 import { loginSchema, type LoginValues } from "@/lib/settings-validation";
 
 import { useShopData } from "@/components/shop/ShopDataProvider";
+
+const demoEmail = import.meta.env["VITE_DEMO_EMAIL"];
+const demoPassword = import.meta.env["VITE_DEMO_PASSWORD"];
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -57,8 +60,47 @@ export function LoginForm() {
     }
   };
 
+  const openDemo = async () => {
+    setLoading(true);
+
+    try {
+      await signIn(demoEmail, demoPassword);
+      await navigate({ to: "/" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not open the demo.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <form className="space-y-5" noValidate onSubmit={handleSubmit(submit)}>
+      {demoEmail && demoPassword && (
+        <div>
+          <Button
+            type="button"
+            className="h-12 w-full justify-between bg-saffron px-5 text-base font-semibold text-sidebar hover:bg-saffron/85"
+            disabled={loading}
+            onClick={() => void openDemo()}
+          >
+            Explore the live demo <ArrowRight />
+          </Button>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Opens a shared shop with sample data. No account needed.
+          </p>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-muted px-4 py-3 text-sm">
+            <dt className="text-muted-foreground">Email</dt>
+            <dd className="select-all break-all font-medium">{demoEmail}</dd>
+            <dt className="text-muted-foreground">Password</dt>
+            <dd className="select-all break-all font-medium">{demoPassword}</dd>
+          </dl>
+          <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            or sign in
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor="login-email">Email address</Label>
         <div className="relative">
@@ -143,14 +185,9 @@ export function LoginForm() {
             <LoaderCircle className="animate-spin" /> Signing in…
           </>
         ) : (
-          <>
-            <Store /> Sign in
-          </>
+          "Sign in"
         )}
       </Button>
-      <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        Sign in with your shop account
-      </p>
     </form>
   );
 }
