@@ -11,6 +11,9 @@ export class ApiError extends Error {
   }
 }
 
+// Sent on window when the API rejects the saved token, e.g. because it expired.
+export const SESSION_EXPIRED_EVENT = "shop-session-expired";
+
 type RequestOptions = RequestInit & {
   // undefined: read the saved token; null: explicitly send no token
   token?: string | null;
@@ -57,6 +60,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    // Ignore late replies to an older token if the user has signed in again.
+    if (
+      response.status === 401 &&
+      token &&
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("shop-token") === token
+    ) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
+
     throw new ApiError(
       result.message ?? `Request failed (${response.status})`,
       response.status,

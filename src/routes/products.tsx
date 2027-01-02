@@ -87,8 +87,13 @@ const productSchema = z.object({
   price: z.coerce
     .number()
     .positive("Price must be greater than zero.")
+    .max(999999.99, "Price cannot be more than 999,999.99.")
     .finite("Enter a valid price."),
-  stock: z.coerce.number().int("Stock must be a whole number.").min(0, "Stock cannot be negative."),
+  stock: z.coerce
+    .number()
+    .int("Stock must be a whole number.")
+    .min(0, "Stock cannot be negative.")
+    .max(999999, "Stock cannot be more than 999,999."),
 });
 type ProductFormValues = z.infer<typeof productSchema>;
 
@@ -232,6 +237,7 @@ function ProductFormDialog({
 function ProductsPage() {
   const { products, addProduct, updateProduct, deleteProduct, shopSettings } = useShopData();
   const currency = shopSettings?.currency ?? "MAD";
+  const lowStockThreshold = Number(shopSettings?.low_stock_threshold ?? 5);
   const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState<Product[] | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -318,7 +324,7 @@ function ProductsPage() {
   };
 
   const statusVariant = (stock: number) => {
-    const status = getInventoryStatus(stock);
+    const status = getInventoryStatus(stock, lowStockThreshold);
     if (status === "In stock") return "bg-success-soft text-success border-transparent";
     if (status === "Low stock") return "bg-warning-soft text-warning border-transparent";
     return "bg-muted text-muted-foreground border-transparent";
@@ -388,7 +394,7 @@ function ProductsPage() {
               </TableRow>
             )}
             {visibleProducts.map((product) => {
-              const status = getInventoryStatus(product.stock);
+              const status = getInventoryStatus(product.stock, lowStockThreshold);
               return (
                 <TableRow key={product.id}>
                   <TableCell className="min-w-[190px] pl-5">

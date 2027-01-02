@@ -225,6 +225,27 @@ describe("frontend API client", () => {
     });
   });
 
+  it("reports an expired session only for the token that is still saved", async () => {
+    vi.mocked(fetch).mockImplementation(async () =>
+      jsonResponse({ message: "Unauthenticated." }, 401),
+    );
+    const { apiRequest, SESSION_EXPIRED_EVENT } = await import("@/lib/api");
+    const onExpired = vi.fn();
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    window.localStorage.setItem("shop-token", "current-token");
+
+    try {
+      await expect(apiRequest("/sales", { token: "old-token" })).rejects.toThrow();
+      expect(onExpired).not.toHaveBeenCalled();
+
+      await expect(apiRequest("/sales")).rejects.toThrow();
+      expect(onExpired).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+      window.localStorage.removeItem("shop-token");
+    }
+  });
+
   it("turns an HTTP error response into an ApiError with Laravel validation details", async () => {
     const fetchMock = vi.mocked(fetch);
     fetchMock.mockResolvedValue(

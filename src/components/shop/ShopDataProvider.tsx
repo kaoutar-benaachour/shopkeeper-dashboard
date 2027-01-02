@@ -10,7 +10,7 @@ import {
 
 import type { Product, Sale } from "@/data/shop-data";
 import type { ApiProfile, ApiShopSettings, DashboardData } from "@/lib/shop-api";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest, SESSION_EXPIRED_EVENT } from "@/lib/api";
 import {
   createProduct,
   createSale,
@@ -68,6 +68,17 @@ export function ShopDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setToken(window.localStorage.getItem("shop-token"));
     setAuthReady(true);
+  }, []);
+
+  // Return to the login page when any request finds that the token has expired.
+  useEffect(() => {
+    function endSession() {
+      window.localStorage.removeItem("shop-token");
+      setToken(null);
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, endSession);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, endSession);
   }, []);
 
   // Fetch shop data after we know a token is available.
